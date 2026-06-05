@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SimNum Crisis — Simulación Numérica de Crisis Social</title>
+<script src="script.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="style.css" rel="stylesheet">
+</head>
+<body>
+
+<header>
+  <div class="header-bg"></div>
+  <div class="header-grid">
+    <div>
+      <div class="badge">⬡ Métodos Numéricos — Desafío Final 2026</div>
+      <h1>Simulación <span>Numérica</span><br>de Crisis Social</h1>
+      <p class="header-sub">// Modelado matemático de abastecimiento, precios, reservas y dinámica social en contextos de crisis. Herramienta interactiva pensada para cualquier persona.</p>
+      <div class="scenario-badges">
+        <span class="scenario-badge sb-a" onclick="showSection('a')">A · Abastecimiento</span>
+        <span class="scenario-badge sb-b" onclick="showSection('b')">B · Reservas</span>
+        <span class="scenario-badge sb-c" onclick="showSection('c')">C · Precios</span>
+        <span class="scenario-badge sb-d" onclick="showSection('d')">D · Poder Adquisitivo</span>
+        <span class="scenario-badge sb-e" onclick="showSection('e')">E · Umbrales</span>
+        <span class="scenario-badge sb-f" onclick="showSection('f')">F · Rumores</span>
+        <span class="scenario-badge sb-g" onclick="showSection('g')">G · Dinámica Social</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="nav-inner">
+    <button class="nav-btn active" onclick="showSection('a')">A · Abastecimiento</button>
+    <button class="nav-btn" onclick="showSection('b')">B · Reservas EDO</button>
+    <button class="nav-btn" onclick="showSection('c')">C · Interpolación</button>
+    <button class="nav-btn" onclick="showSection('d')">D · Integración</button>
+    <button class="nav-btn" onclick="showSection('e')">E · Raíces</button>
+    <button class="nav-btn" onclick="showSection('f')">F · Rumores</button>
+    <button class="nav-btn" onclick="showSection('g')">G · Opinión Social</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ═══ A ═══ -->
+<section id="sec-a" class="section active">
+  <div class="section-header">
+    <div class="section-letter" style="color:var(--accent4)">A</div>
+    <div>
+      <div class="section-title">Distribución de Alimentos y Carburantes en Crisis</div>
+      <div class="section-desc">// ¿Cuánto debe enviar cada planta para satisfacer la demanda de cada zona? Método: sistemas de ecuaciones lineales.</div>
+    </div>
+  </div>
+  <div class="context-card">
+    <div class="context-label">🌎 Contexto real — Bolivia 2024</div>
+    <h3>El problema del desabastecimiento</h3>
+    <p>Durante los bloqueos de rutas en Bolivia, el abastecimiento de carburante y alimentos a ciudades como La Paz se vio gravemente afectado. Las plantas distribuidoras deben calcular con precisión <strong>cuántas toneladas o litros enviar a cada zona</strong> para satisfacer exactamente la demanda, sin excesos ni faltantes. Este problema se modela como un <strong>sistema de ecuaciones lineales Ax = b</strong>.</p>
+    <p>En 2024, bloqueos en la ruta La Paz–Oruro cortaron el suministro de diésel. Las colas en surtidores llegaban a kilómetros. Con herramientas matemáticas adecuadas, los gestores logísticos pueden determinar cuántos camiones asignar a cada zona, qué rutas alternativas activar y qué zonas priorizar ante escasez parcial.</p>
+  </div>
+  <div class="card">
+    <div class="card-title">¿Cuántas zonas y plantas tiene tu ciudad?</div>
+    <p style="font-size:13.5px;color:var(--text2);margin-bottom:24px;">No necesitas saber matemáticas avanzadas. Solo ingresa la información de tu ciudad.</p>
+    <div class="grid-2">
+      <div class="field-group">
+        <span class="field-label">Número de zonas de distribución</span>
+        <span class="field-hint">¿Cuántas zonas o barrios reciben abastecimiento? <em>Ej: Zona Sur, El Alto, Centro = 3 zonas</em></span>
+        <select id="a-size" onchange="buildFriendlyInputsA()">
+          <option value="3">3 zonas (ej: Centro, Sur, El Alto)</option>
+          <option value="4">4 zonas</option>
+          <option value="5">5 zonas</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <span class="field-label">Método de cálculo</span>
+        <span class="field-hint">Si no sabes, deja <em>Gauss-Seidel</em> — es el más usado en redes de distribución.</span>
+        <select id="a-method">
+          <option value="jacobi">Jacobi — iterativo clásico</option>
+          <option value="gauss_seidel" selected>Gauss-Seidel — más rápido que Jacobi</option>
+          <option value="sor">SOR — con aceleración extra</option>
+          <option value="lu">Descomposición LU — exacto, directo</option>
+          <option value="cg">Gradiente Conjugado — para sistemas grandes</option>
+        </select>
+      </div>
+    </div>
+    <div id="a-friendly-inputs"></div>
+    <button class="tech-toggle" onclick="toggleTech('a-tech')"><span class="arrow">▶</span> Ver configuración matemática interna (avanzado)</button>
+    <div class="tech-details" id="a-tech">
+      <p style="margin-bottom:12px;color:var(--text2);font-size:12px;">Así se traduce tu información a una matriz Ax = b:</p>
+      <div class="grid-2">
+        <div>
+          <label>Matriz A</label>
+          <div id="matrix-A" class="matrix-input"></div>
+        </div>
+        <div>
+          <label>Vector b</label>
+          <div id="vector-b" class="matrix-input"></div>
+          <label>Factor ω — SOR</label>
+          <input type="number" id="a-omega" value="1.25" step="0.05" min="0.1" max="1.99">
+          <label>Tolerancia</label>
+          <input type="number" id="a-tol" value="0.0001" step="0.00001">
+          <label>Máx. iteraciones</label>
+          <input type="number" id="a-maxiter" value="100">
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;">
+      <button class="btn btn-primary" onclick="solveLinear()">⟶ Calcular distribución óptima</button>
+      <button class="btn btn-secondary" onclick="loadExampleA()">Cargar ejemplo La Paz</button>
+    </div>
+  </div>
+  <div class="card" id="a-results" style="display:none">
+    <div class="card-title">Resultados — ¿Cuánto enviar a cada zona?</div>
+    <div class="stats-row" id="a-stats"></div>
+    <div class="result-box" id="a-output"></div>
+    <div class="table-wrap"><table id="a-iter-table"></table></div>
+    <div class="chart-wrap" style="margin-top:20px;"><canvas id="a-chart"></canvas></div>
+    <div class="interp" id="a-interp"></div>
+    <div class="conclusions" id="a-conclusions"></div>
+  </div>
+  <div class="qa-panel">
+    <div class="qa-panel-title">❓ Preguntas de análisis — Escenario A</div>
+    <ul class="qa-list" id="qa-a">
+      <li class="qa-item"><div class="qa-question">¿Cuánto debe enviarse a cada zona para satisfacer exactamente la demanda sin excesos ni faltantes?</div><div class="qa-answer" id="qa-a-1"></div></li>
+      <li class="qa-item"><div class="qa-question">¿Qué pasa si una ruta se bloquea y deja de recibir suministro? ¿Cómo se redistribuye la carga?</div><div class="qa-answer" id="qa-a-2"></div></li>
+      <li class="qa-item"><div class="qa-question">¿Qué zona queda más afectada si se reduce la capacidad de distribución en un 20%?</div><div class="qa-answer" id="qa-a-3"></div></li>
+      <li class="qa-item"><div class="qa-question">¿El sistema es estable o sensible a pequeños cambios en los coeficientes de conexión?</div><div class="qa-answer" id="qa-a-4"></div></li>
+      <li class="qa-item"><div class="qa-question">¿La solución cambia mucho si la demanda de una zona aumenta un 30%?</div><div class="qa-answer" id="qa-a-5"></div></li>
+    </ul>
+  </div>
+  <div class="algo-box">
+    <h4>¿Qué algoritmo se usa y por qué?</h4>
+    <p style="margin-bottom:10px;">Resolver "cuánto enviar a cada zona" es equivalente a resolver un <strong>sistema Ax = b</strong>:</p>
+    <ul>
+      <li><strong>Jacobi:</strong> Itera usando valores del paso anterior. Converge si la matriz es diagonalmente dominante.</li>
+      <li><strong>Gauss-Seidel:</strong> Como Jacobi pero usa valores actualizados → ~2× más rápido.</li>
+      <li><strong>SOR:</strong> Gauss-Seidel acelerado con factor ω. Con ω = 1.25–1.5 puede ser 3–4× más rápido.</li>
+      <li><strong>LU:</strong> Factoriza exactamente. Sin iteraciones, ideal para sistemas pequeños.</li>
+      <li><strong>Gradiente Conjugado:</strong> Para sistemas grandes y simétricos.</li>
+    </ul>
+    <div class="formula">Gauss-Seidel: xᵢ⁽ᵏ⁺¹⁾ = (bᵢ − Σⱼ&lt;ᵢ aᵢⱼxⱼ⁽ᵏ⁺¹⁾ − Σⱼ&gt;ᵢ aᵢⱼxⱼ⁽ᵏ⁾) / aᵢᵢ</div>
+  </div>
+</section>
+
+<!-- ═══ B ═══ -->
+<section id="sec-b" class="section">
+  <div class="section-header">
+    <div class="section-letter" style="color:var(--danger)">B</div>
+    <div>
+      <div class="section-title">¿Cuándo se agotan las reservas de carburante?</div>
+      <div class="section-desc">// Simula día a día el nivel de reservas bajo distintos escenarios de bloqueo y pánico. Método: EDO.</div>
+    </div>
+  </div>
+  <div class="context-card danger-border">
+    <div class="context-label danger">⛽ Contexto real — Escasez de carburante 2024</div>
+    <h3>El reloj que marca el agotamiento</h3>
+    <p>En 2024, Bolivia experimentó una grave escasez de diésel y gasolina. Las filas duraban horas. Si cada día entran X litros pero salen Y litros (consumo + acaparamiento), la reserva cae como un <strong>depósito que se vacía</strong>. La pregunta crítica: <strong>¿en cuántos días llegamos al nivel de emergencia?</strong></p>
+    <p>La ecuación diferencial <strong>R'(t) = entrada×(1−bloqueo) − consumo×pánico</strong> captura la esencia del problema. Los métodos numéricos —Euler, Heun y RK4— permiten aproximar su solución con distintos grados de precisión y costo computacional.</p>
+  </div>
+  <div class="card">
+    <div class="card-title">Describe el escenario de tu ciudad</div>
+    <div class="grid-2">
+      <div>
+        <div class="field-group">
+          <span class="field-label">¿Cuántos litros de reserva hay hoy?</span>
+          <span class="field-hint"><em>En miles de litros. Ej: 800 = 800,000 litros</em></span>
+          <input type="number" id="b-r0" value="1000" min="0">
+        </div>
+        <div class="field-group">
+          <span class="field-label">¿Cuántos litros llegan por día?</span>
+          <span class="field-hint"><em>En miles de litros/día</em></span>
+          <input type="number" id="b-entrada" value="200" min="0">
+        </div>
+        <div class="field-group">
+          <span class="field-label">¿Cuántos litros se consumen por día (normal)?</span>
+          <span class="field-hint"><em>En miles de litros/día, sin crisis</em></span>
+          <input type="number" id="b-consumo" value="300" min="0">
+        </div>
+      </div>
+      <div>
+        <div class="field-group">
+          <span class="field-label">Factor de pánico</span>
+          <span class="field-hint"><em>1.0 = normal. 1.5 = 50% más. 2.0 = el doble.</em></span>
+          <input type="number" id="b-panico" value="1.0" step="0.1" min="0.5" max="5">
+        </div>
+        <div class="field-group">
+          <span class="field-label">¿Cuánto % del abastecimiento está bloqueado?</span>
+          <span class="field-hint"><em>0% = sin bloqueo. 50% = mitad bloqueada. 100% = bloqueo total.</em></span>
+          <input type="number" id="b-reduccion" value="0" min="0" max="100">
+        </div>
+        <div class="field-group">
+          <span class="field-label">¿Cuántos días quieres simular?</span>
+          <span class="field-hint"><em>Ej: 20 días = tres semanas</em></span>
+          <input type="number" id="b-dias" value="20" min="1" max="365">
+        </div>
+      </div>
+    </div>
+    <div class="field-group">
+      <span class="field-label">Método numérico para la EDO</span>
+      <span class="field-hint">Selecciona cómo se resolverá la ecuación diferencial. <em>RK4 es el más preciso.</em></span>
+      <div class="method-tabs" style="margin-top:8px;margin-bottom:0;">
+        <div class="method-tab active" id="b-tab-euler" onclick="selectMethodB(this,'euler')">Euler (orden 1)</div>
+        <div class="method-tab active" id="b-tab-heun" onclick="selectMethodB(this,'heun')">Heun (orden 2)</div>
+        <div class="method-tab active" id="b-tab-rk4" onclick="selectMethodB(this,'rk4')">RK4 (orden 4)</div>
+        <div class="method-tab" id="b-tab-solo_rk4" onclick="selectMethodB(this,'solo_rk4')">Solo RK4</div>
+        <div class="method-tab" id="b-tab-solo_euler" onclick="selectMethodB(this,'solo_euler')">Solo Euler</div>
+      </div>
+    </div>
+    <button class="tech-toggle" onclick="toggleTech('b-tech')"><span class="arrow">▶</span> Ver parámetro h (paso de tiempo)</button>
+    <div class="tech-details" id="b-tech">
+      <label>Paso de tiempo h (menor = más preciso)</label>
+      <input type="number" id="b-h" value="0.5" step="0.1" min="0.01">
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;">
+      <button class="btn btn-primary" onclick="solveODE()">⟶ Simular día a día</button>
+      <button class="btn btn-secondary" onclick="loadExampleB()">Cargar escenario crisis aguda</button>
+    </div>
+  </div>
+  <div class="card" id="b-results" style="display:none">
+    <div class="card-title">Evolución de las reservas</div>
+    <div class="stats-row" id="b-stats"></div>
+    <div class="chart-wrap"><canvas id="b-chart"></canvas></div>
+    <div class="table-wrap" style="max-height:320px;overflow-y:auto;margin-top:16px;"><table id="b-table"></table></div>
+    <div class="interp" id="b-interp"></div>
+    <div class="conclusions" id="b-conclusions"></div>
+  </div>
+  <div class="qa-panel">
+    <div class="qa-panel-title">❓ Preguntas de análisis — Escenario B</div>
+    <ul class="qa-list" id="qa-b">
+      <li class="qa-item"><div class="qa-question">¿En cuántos días la reserva llega a nivel crítico (menos del 10%)?</div><div class="qa-answer" id="qa-b-1"></div></li>
+      <li class="qa-item"><div class="qa-question">¿Qué pasa si aumenta el consumo diario al doble? ¿Se acorta el tiempo a la mitad?</div><div class="qa-answer" id="qa-b-2"></div></li>
+      <li class="qa-item"><div class="qa-question">¿Qué pasa si se reduce el abastecimiento en un 50%?</div><div class="qa-answer" id="qa-b-3"></div></li>
+      <li class="qa-item"><div class="qa-question">¿Qué método da una aproximación más estable: Euler, Heun o RK4?</div><div class="qa-answer" id="qa-b-4"></div></li>
+      <li class="qa-item"><div class="qa-question">¿Cuál es la diferencia numérica acumulada entre Euler y RK4 al final?</div><div class="qa-answer" id="qa-b-5"></div></li>
+    </ul>
+  </div>
+  <div class="algo-box">
+    <h4>¿Cómo funciona la simulación de reservas?</h4>
+    <p style="margin-bottom:8px;"><strong>R'(t) = entrada × (1 − bloqueo%) − consumo × pánico</strong></p>
+    <div class="formula">Euler: R(t+h) = R(t) + h·R'(t) ← orden 1</div>
+    <div class="formula">Heun: promedia pendiente inicio y fin ← orden 2</div>
+    <div class="formula">RK4: usa 4 evaluaciones ponderadas ← orden 4, recomendado</div>
+  </div>
+</section>
+
+<!-- ═══ C ═══ -->
+<section id="sec-c" class="section">
+  <div class="section-header">
+    <div class="section-letter" style="color:var(--accent)">C</div>
+    <div>
+      <div class="section-title">¿Cómo evolucionan los precios durante la crisis?</div>
+      <div class="section-desc">// Reconstruye la curva completa de precios a partir de datos dispersos. Método: Interpolación numérica.</div>
+    </div>
+  </div>
+  <div class="context-card" style="border-left-color:var(--accent);">
+    <div class="context-label" style="color:var(--accent);">🛒 Contexto real — Inflación y desabastecimiento</div>
+    <h3>El precio de la papa en tiempos de bloqueo</h3>
+    <p>Los mercados solo registran precios en ciertos días. Con esos <strong>datos dispersos</strong>, se puede reconstruir matemáticamente la <strong>curva completa de precios</strong> para estimar el precio en cualquier día, usando interpolación numérica. Esto ayuda a economistas y periodistas a entender la magnitud real de la crisis.</p>
+    <p>El <strong>efecto Runge</strong> —oscilación artificial— es un riesgo real con Lagrange para muchos puntos. Por eso los <strong>Splines Cúbicos son ampliamente preferidos</strong>: garantizan continuidad y ausencia de oscilaciones artificiales.</p>
+  </div>
+  <div class="card">
+    <div class="card-title">Ingresa los precios que observaste</div>
+    <div class="grid-2">
+      <div>
+        <div class="field-group">
+          <span class="field-label">Producto que estás analizando</span>
+          <span class="field-hint"><em>Ej: Papa, Arroz, Aceite, Gasolina</em></span>
+          <input type="text" id="c-producto" value="Papa" placeholder="Nombre del producto">
+        </div>
+        <div class="field-group">
+          <span class="field-label">Precio normal (sin crisis) en Bs/kg</span>
+          <span class="field-hint"><em>Ej: 8 Bs el kilo de papa</em></span>
+          <input type="number" id="c-base" value="8" step="0.5">
+        </div>
+        <div class="field-group">
+          <span class="field-label">Precios observados (día, precio — uno por línea)</span>
+          <span class="field-hint"><em>"5, 10" = el día 5 costaba 10 Bs</em></span>
+          <textarea id="c-data" rows="8" placeholder="1, 8&#10;5, 10&#10;10, 13&#10;15, 16&#10;20, 19&#10;30, 22"></textarea>
+        </div>
+      </div>
+      <div>
+        <div class="field-group">
+          <span class="field-label">¿En qué día quieres estimar el precio?</span>
+          <span class="field-hint"><em>Ej: día 7 (miércoles de la segunda semana)</em></span>
+          <input type="number" id="c-eval" value="7" min="0">
+        </div>
+        <div class="field-group">
+          <span class="field-label">Método de estimación</span>
+          <span class="field-hint">Si no sabes, usa <em>Splines Cúbicos</em> — el más confiable.</span>
+          <select id="c-method">
+            <option value="lagrange">Lagrange — polinomio global</option>
+            <option value="newton">Newton — diferencias divididas</option>
+            <option value="spline" selected>Splines Cúbicos — el más suave ✓</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;">
+      <button class="btn btn-primary" onclick="solveInterp()">⟶ Estimar curva de precios</button>
+      <button class="btn btn-secondary" onclick="loadExampleC()">Cargar datos ejemplo</button>
+    </div>
+  </div>
+  <div class="card" id="c-results" style="display:none">
+    <div class="card-title">Curva de precios reconstruida</div>
+    <div class="stats-row" id="c-stats"></div>
+    <div class="chart-wrap"><canvas id="c-chart"></canvas></div>
+    <div class="table-wrap" style="margin-top:16px;"><table id="c-table"></table></div>
+    <div class="interp" id="c-interp"></div>
+    <div class="conclusions" id="c-conclusions"></div>
+  </div>
+  <div class="qa-panel">
+    <div class="qa-panel-title">❓ Preguntas de análisis — Escenario C</div>
+    <ul class="qa-list" id="qa-c">
+      <li class="qa-item"><div class="qa-question">¿Cuál sería el precio aproximado en un día sin dato registrado?</div><div class="qa-answer" id="qa-c-1"></div></li>
+      <li class="qa-item"><div class="qa-question">¿Cómo se comporta la curva? ¿Es continua o hay picos abruptos?</div><div class="qa-answer" id="qa-c-2"></div></li>
+      <li class="qa-item"><div class="qa-question">¿Qué incremento porcentual total tuvo el producto durante la crisis?</div><div class="qa-answer" id="qa-c-3"></div></li>
+      <li class="qa-item"><div class="qa-question">¿Qué tan confiable es la interpolación con pocos datos?</div><div class="qa-answer" id="qa-c-4"></div></li>
+      <li class="qa-item"><div class="qa-question">¿Qué pasa si los datos son muy dispersos? ¿Oscila artificialmente la curva?</div><div class="qa-answer" id="qa-c-5"></div></li>
+    </ul>
+  </div>
+  <div class="algo-box">
+    <h4>¿Qué es la interpolación?</h4>
+    <div class="formula">Lagrange: P(x) = Σᵢ yᵢ · ∏ⱼ≠ᵢ (x−xⱼ)/(xᵢ−xⱼ)</div>
+    <div class="formula">Splines cúbicos: polinomios de grado 3 por tramos ← recomendado</div>
+  </div>
+</section>
+
+<!-- ═══ D ═══ -->
+<section id="sec-d" class="section">
+  <div class="section-header">
+    <div class="section-letter" style="color:var(--accent3)">D</div>
+    <div>
+      <div class="section-title">¿Cuánto pierde el poder adquisitivo familiar?</div>
+      <div class="section-desc">// Calcula el gasto real acumulado vs. escenario normal. Método: Integración numérica.</div>
+    </div>
+  </div>
+  <div class="context-card green-border">
+    <div class="context-label green">👨‍👩‍👧 Contexto real — Impacto en hogares bolivianos</div>
+    <h3>El costo silencioso del bloqueo</h3>
+    <p>Según datos del INE Bolivia, una familia promedio destina el <strong>40–50% de su ingreso a alimentación</strong>. Cuando una crisis eleva los precios de la canasta básica en un 30%, el impacto puede representar la pérdida de 10–20 puntos porcentuales del ingreso real.</p>
+    <p>La integración numérica calcula el <strong>área bajo la curva de precios</strong> — el gasto total cuando el precio varía cada día.</p>
+  </div>
+  <div class="card">
+    <div class="card-title">Describe la situación de tu familia</div>
+    <div class="grid-3">
+      <div class="field-group">
+        <span class="field-label">Ingreso mensual familiar (Bs)</span>
+        <span class="field-hint"><em>Ej: 3000 Bs</em></span>
+        <input type="number" id="d-ingreso" value="3000">
+      </div>
+      <div class="field-group">
+        <span class="field-label">Cantidad diaria del producto (kg/día)</span>
+        <span class="field-hint"><em>Ej: 2 kg de papa al día</em></span>
+        <input type="number" id="d-cantidad" value="2" step="0.5">
+      </div>
+      <div class="field-group">
+        <span class="field-label">Precio antes de la crisis (Bs/kg)</span>
+        <span class="field-hint"><em>Ej: 8 Bs/kg</em></span>
+        <input type="number" id="d-precio-base" value="8" step="0.5">
+      </div>
+    </div>
+    <div class="field-group">
+      <span class="field-label">¿Cómo sube el precio durante el mes?</span>
+      <span class="field-hint"><em>"8 + 0.5*t" = empieza en 8 Bs y sube 0.5 Bs por día. t = día del mes (0–30)</em></span>
+      <input type="text" id="d-funcion" value="8 + 0.5*t">
+    </div>
+    <button class="tech-toggle" onclick="toggleTech('d-tech')"><span class="arrow">▶</span> Ver configuración matemática interna</button>
+    <div class="tech-details" id="d-tech">
+      <label>Intervalo [a, b] y subintervalos n</label>
+      <div style="display:flex;gap:10px">
+        <input type="number" id="d-a" value="0" style="width:100px">
+        <input type="number" id="d-b" value="30" style="width:100px">
+        <input type="number" id="d-n" value="30" placeholder="Subintervalos n" style="width:150px">
+      </div>
+    </div>
+    <div class="method-tabs" style="margin-top:16px;">
+      <div class="method-tab active" onclick="selectMethodD(this,'trapecio')">Trapecio</div>
+      <div class="method-tab" onclick="selectMethodD(this,'simpson13')">Simpson 1/3</div>
+      <div class="method-tab" onclick="selectMethodD(this,'simpson38')">Simpson 3/8</div>
+      <div class="method-tab" onclick="selectMethodD(this,'todos')">Comparar los tres</div>
+    </div>
+    <button class="btn btn-primary" onclick="solveInteg()">⟶ Calcular pérdida del poder adquisitivo</button>
+  </div>
+  <div class="card" id="d-results" style="display:none">
+    <div class="card-title">Análisis del gasto familiar mensual</div>
+    <div class="stats-row" id="d-stats"></div>
+    <div class="chart-wrap"><canvas id="d-chart"></canvas></div>
+    <div class="table-wrap" style="margin-top:16px;"><table id="d-table"></table></div>
+    <div class="interp" id="d-interp"></div>
+    <div class="conclusions" id="d-conclusions"></div>
+  </div>
+  <div class="qa-panel">
+    <div class="qa-panel-title">❓ Preguntas de análisis — Escenario D</div>
+    <ul class="qa-list" id="qa-d">
+      <li class="qa-item"><div class="qa-question">¿Cuánto gastó la familia durante el mes de crisis?</div><div class="qa-answer" id="qa-d-1"></div></li>
+      <li class="qa-item"><div class="qa-question">¿Cuánto hubiera gastado sin crisis? ¿Cuál es la diferencia en bolivianos?</div><div class="qa-answer" id="qa-d-2"></div></li>
+      <li class="qa-item"><div class="qa-question">¿Cuál fue la pérdida del poder adquisitivo como % del ingreso?</div><div class="qa-answer" id="qa-d-3"></div></li>
+      <li class="qa-item"><div class="qa-question">¿Qué método fue más preciso? ¿Cuál es la diferencia entre Trapecio y Simpson 1/3?</div><div class="qa-answer" id="qa-d-4"></div></li>
+      <li class="qa-item"><div class="qa-question">¿Cuándo la familia entra en déficit?</div><div class="qa-answer" id="qa-d-5"></div></li>
+    </ul>
+  </div>
+  <div class="algo-box">
+    <h4>¿Por qué usar integración?</h4>
+    <div class="formula">Gasto total = ∫₀³⁰ precio(t) × cantidad dt ← área bajo la curva</div>
+    <div class="formula">Trapecio: O(h²) | Simpson 1/3: O(h⁴) | Simpson 3/8: O(h⁴)</div>
+  </div>
+</section>
+
+<!-- ═══ E ═══ -->
+<section id="sec-e" class="section">
+  <div class="section-header">
+    <div class="section-letter" style="color:var(--accent2)">E</div>
+    <div>
+      <div class="section-title">¿Cuándo cruza el umbral crítico?</div>
+      <div class="section-desc">// Encuentra el punto donde el costo supera el ingreso, o la tasa mínima de abastecimiento. Método: búsqueda de raíces.</div>
+    </div>
+  </div>
+  <div class="context-card" style="border-left-color:var(--accent2);">
+    <div class="context-label" style="color:var(--accent2);">⚠️ Contexto real — El punto de quiebre</div>
+    <h3>¿Cuándo es insostenible?</h3>
+    <p>Hay un momento en cualquier crisis en que las cosas "cruzan la línea": el gasto supera el ingreso, la reserva llega a cero. Encontrar ese <strong>punto de quiebre exacto</strong> es fundamental para actuar a tiempo. Matemáticamente, es la <strong>raíz de una ecuación</strong> — el valor de x donde f(x) = 0.</p>
+  </div>
+  <div class="card">
+    <div class="card-title">¿Qué umbral quieres encontrar?</div>
+    <div class="grid-2">
+      <div>
+        <div class="field-group">
+          <span class="field-label">Escenarios predefinidos</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+            <button class="btn btn-secondary" onclick="loadExampleE('ingreso')" style="font-size:11px;padding:8px 14px;">Umbral de ingreso familiar</button>
+            <button class="btn btn-secondary" onclick="loadExampleE('carburante')" style="font-size:11px;padding:8px 14px;">Tasa crítica de carburante</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <span class="field-label">Método de búsqueda</span>
+          <span class="field-hint"><em>Bisección</em> es el más seguro. Newton-Raphson es el más rápido.</span>
+          <select id="e-method">
+            <option value="biseccion">Bisección — seguro, siempre converge</option>
+            <option value="newton">Newton-Raphson — muy rápido</option>
+            <option value="secante">Secante — rápido sin derivada</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <span class="field-label">Tolerancia</span>
+          <input type="number" id="e-tol" value="0.0001" step="0.00001">
+        </div>
+      </div>
+      <div>
+        <button class="tech-toggle" onclick="toggleTech('e-tech')" style="margin-bottom:12px;"><span class="arrow">▶</span> Configuración matemática</button>
+        <div class="tech-details visible" id="e-tech">
+          <label>Función f(x)</label>
+          <input type="text" id="e-func" value="x*x*x - 2*x - 5">
+          <label>Derivada f'(x)</label>
+          <input type="text" id="e-deriv" value="3*x*x - 2">
+          <label>Extremo a (o x₀)</label>
+          <input type="number" id="e-a" value="2" step="0.1">
+          <label>Extremo b (o x₁)</label>
+          <input type="number" id="e-b" value="3" step="0.1">
+          <label>Máx. iteraciones</label>
+          <input type="number" id="e-maxiter" value="50">
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="solveRoots()">⟶ Encontrar el umbral crítico</button>
+  </div>
+  <div class="card" id="e-results" style="display:none">
+    <div class="card-title">Resultado — Punto de quiebre encontrado</div>
+    <div class="stats-row" id="e-stats"></div>
+    <div class="chart-wrap"><canvas id="e-chart"></canvas></div>
+    <div class="table-wrap" style="max-height:300px;overflow-y:auto;margin-top:16px;"><table id="e-table"></table></div>
+    <div class="interp" id="e-interp"></div>
+    <div class="conclusions" id="e-conclusions"></div>
+  </div>
+  <div class="qa-panel">
+    <div class="qa-panel-title">❓ Preguntas de análisis — Escenario E</div>
+    <ul class="qa-list" id="qa-e">
+      <li class="qa-item"><div class="qa-question">¿Dónde está el umbral crítico exacto (la raíz)?</div><div class="qa-answer" id="qa-e-1"></div></li>
+      <li class="qa-item"><div class="qa-question">¿Cuántas iteraciones necesitó el método para converger?</div><div class="qa-answer" id="qa-e-2"></div></li>
+      <li class="qa-item"><div class="qa-question">¿Qué tan preciso es el resultado (f(raíz) ≈ 0)?</div><div class="qa-answer" id="qa-e-3"></div></li>
+      <li class="qa-item"><div class="qa-question">¿Newton-Raphson converge más rápido que Bisección?</div><div class="qa-answer" id="qa-e-4"></div></li>
+      <li class="qa-item"><div class="qa-question">¿Qué significa este umbral en términos económicos reales?</div><div class="qa-answer" id="qa-e-5"></div></li>
+    </ul>
+  </div>
+  <div class="algo-box">
+    <h4>¿Cómo se encuentra una raíz?</h4>
+    <div class="formula">Bisección: c = (a+b)/2 ← convergencia lineal</div>
+    <div class="formula">Newton-Raphson: xₙ₊₁ = xₙ − f(xₙ)/f'(xₙ) ← cuadrática</div>
+    <div class="formula">Secante: xₙ₊₁ = xₙ − f(xₙ)·(xₙ−xₙ₋₁)/(f(xₙ)−f(xₙ₋₁)) ← superlineal</div>
+  </div>
+</section>
+
+<!-- ═══ F ═══ -->
+<section id="sec-f" class="section">
+  <div class="section-header">
+    <div class="section-letter" style="color:#b47fff">F</div>
+    <div>
+      <div class="section-title">¿Qué pasa cuando corre un rumor de desabastecimiento?</div>
+      <div class="section-desc">// Analiza la fragilidad matemática de la red de distribución ante perturbaciones. Métodos: Sistemas lineales · Número de condición · Perturbación de datos.</div>
+    </div>
+  </div>
+  <div class="context-card purple-border">
+    <div class="context-label purple">📣 Contexto real — Pánico y acaparamiento</div>
+    <h3>El rumor que colapsa la red de distribución</h3>
+    <p>En 2024, simples rumores en redes sociales generaron filas kilométricas que <strong>sí causaron el desabastecimiento que anunciaban</strong>. Una pequeña perturbación en la demanda (5–10%) se amplifica y produce cambios enormes en la distribución real (30–100%).</p>
+    <p>Bolivia tiene una historia recurrente de crisis alimentadas por rumores. El <strong>número de condición κ(A)</strong> puede predecir matemáticamente si una red logística es vulnerable a estos shocks: κ alto = castillo de naipes.</p>
+  </div>
+
+  <!-- SELECTOR DE MÉTODO F — PROMINENTE -->
+  <div class="card">
+    <div class="card-title">Elige el método de análisis</div>
+    <p style="font-size:13.5px;color:var(--text2);margin-bottom:20px;">Cada método responde una pregunta diferente sobre la fragilidad de la red. Selecciona uno para comenzar.</p>
+    <div class="method-selector" id="f-method-selector">
+      <div class="method-card active" id="f-mc-linear" onclick="selectFMethod('linear')">
+        <div class="mc-icon">🔢</div>
+        <div class="mc-title">SISTEMAS LINEALES</div>
+        <div class="mc-desc">Calcula la distribución exacta que satisface la demanda de cada zona. Resuelve Ax = b directamente.</div>
+      </div>
+      <div class="method-card" id="f-mc-condicion" onclick="selectFMethod('condicion')">
+        <div class="mc-icon">📐</div>
+        <div class="mc-title">NÚMERO DE CONDICIÓN</div>
+        <div class="mc-desc">Mide qué tan frágil es la red. κ(A) alto = un rumor pequeño genera caos grande.</div>
+      </div>
+      <div class="method-card" id="f-mc-perturbacion" onclick="selectFMethod('perturbacion')">
+        <div class="mc-icon">💥</div>
+        <div class="mc-title">PERTURBACIÓN DE DATOS</div>
+        <div class="mc-desc">Simula el impacto de un rumor concreto. Muestra cuánto cambia la distribución ante un % de pánico.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title" id="f-card-title">Configura la red de distribución</div>
+    <div class="grid-2">
+      <div>
+        <div class="field-group">
+          <span class="field-label">Número de zonas</span>
+          <select id="f-size" onchange="buildMatrixF()">
+            <option value="3">3 zonas</option>
+            <option value="4">4 zonas</option>
+          </select>
+        </div>
+        <div id="f-matrix-wrap"></div>
+      </div>
+      <div>
+        <div id="f-b-wrap"></div>
+        <!-- PANEL PERTURBACIÓN — solo visible en modo perturbacion -->
+        <div id="f-rumor-panel">
+          <div class="field-group">
+            <span class="field-label">Escenario de rumor</span>
+            <div class="scenario-pills" id="f-scenario-pills">
+              <span class="scenario-pill active" onclick="selectRumorScenario(this,'bajo')">📢 Rumor bajo (5%)</span>
+              <span class="scenario-pill" onclick="selectRumorScenario(this,'medio')">📣 Rumor medio (15%)</span>
+              <span class="scenario-pill" onclick="selectRumorScenario(this,'alto')">🔴 Rumor alto (30%)</span>
+              <span class="scenario-pill" onclick="selectRumorScenario(this,'panico')">😱 Pánico (×2)</span>
+            </div>
+          </div>
+          <div class="field-group">
+            <span class="field-label">Intensidad del rumor (%)</span>
+            <input type="range" id="f-rumor" min="0.1" max="50" step="0.1" value="5" oninput="document.getElementById('f-rumor-val').textContent=this.value+'%'">
+            <div style="font-family:var(--mono);font-size:16px;color:var(--accent);margin-bottom:12px">Perturbación: <span id="f-rumor-val">5%</span></div>
+          </div>
+          <div class="field-group">
+            <span class="field-label">¿Qué tipo de rumor?</span>
+            <select id="f-tipo-rumor">
+              <option value="uniforme">Afecta a todas las zonas por igual</option>
+              <option value="zona1">Solo el mercado central (zona 1)</option>
+              <option value="zona2">Solo la periferia (última zona)</option>
+              <option value="panico">Pánico total — todas duplican su demanda</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;">
+      <button class="btn btn-primary" onclick="solveRumores()">⟶ Analizar</button>
+      <button class="btn btn-secondary" onclick="loadExampleF()">Cargar ejemplo Hilbert (mal condicionado)</button>
+    </div>
+  </div>
+
+  <div class="card" id="f-results" style="display:none">
+    <div class="card-title" id="f-results-title">Resultados</div>
+    <div class="stats-row" id="f-stats"></div>
+    <div class="chart-wrap"><canvas id="f-chart"></canvas></div>
+    <div class="chart-wrap" style="margin-top:16px;display:none;" id="f-chart2-wrap"><canvas id="f-chart2"></canvas></div>
+    <div class="table-wrap" style="margin-top:16px;"><table id="f-table"></table></div>
+    <div class="interp" id="f-interp"></div>
+    <div class="conclusions" id="f-conclusions"></div>
+  </div>
+
+  <div class="qa-panel">
+    <div class="qa-panel-title">❓ Preguntas de análisis — Escenario F</div>
+    <ul class="qa-list" id="qa-f">
+      <li class="qa-item"><div class="qa-question">¿Qué pasa si la demanda aumenta solo un 5%? ¿El cambio en distribución es proporcional?</div><div class="qa-answer" id="qa-f-1"></div></li>
+      <li class="qa-item"><div class="qa-question">¿La solución cambia poco o demasiado ante el rumor? ¿Se amplifica más allá del factor de perturbación?</div><div class="qa-answer" id="qa-f-2"></div></li>
+      <li class="qa-item"><div class="qa-question">¿El sistema es estable (κ pequeño) o mal condicionado (κ grande)?</div><div class="qa-answer" id="qa-f-3"></div></li>
+      <li class="qa-item"><div class="qa-question">¿Cómo afecta el rumor al abastecimiento real de cada zona?</div><div class="qa-answer" id="qa-f-4"></div></li>
+      <li class="qa-item"><div class="qa-question">¿Qué zona se vuelve más vulnerable ante los distintos tipos de rumor?</div><div class="qa-answer" id="qa-f-5"></div></li>
+    </ul>
+  </div>
+
+  <div class="algo-box">
+    <h4>Tres métodos complementarios para analizar la fragilidad de la red</h4>
+    <ul>
+      <li><strong>Sistemas lineales Ax = b:</strong> Calcula la distribución exacta que satisface la demanda. Punto de partida para los otros dos análisis.</li>
+      <li><strong>Número de condición κ(A) = ‖A‖·‖A⁻¹‖:</strong> Mide la fragilidad estructural. κ ≈ 1 = robusto; κ > 1000 = altamente frágil.</li>
+      <li><strong>Perturbación δb:</strong> Simula el impacto de un rumor concreto. Compara la distribución original x₀ vs. la perturbada x₁.</li>
+    </ul>
+    <div class="formula">‖δx‖/‖x‖ ≤ κ(A) · ‖δb‖/‖b‖  ← el error se amplifica hasta κ(A) veces</div>
+  </div>
+</section>
+
+<!-- ═══ G ═══ -->
+<section id="sec-g" class="section">
+  <div class="section-header">
+    <div class="section-letter" style="color:#ffc83c">G</div>
+    <div>
+      <div class="section-title">¿Cómo se propaga el descontento social?</div>
+      <div class="section-desc">// Simula la dinámica entre neutrales, manifestantes y mediadores. Análogo al modelo SIR. Métodos: Heun · RK4.</div>
+    </div>
+  </div>
+  <div class="context-card gold-border">
+    <div class="context-label gold">✊ Contexto real — Movilizaciones y mediación</div>
+    <h3>Del descontento a la movilización masiva</h3>
+    <p>Los bloqueos en Bolivia siguen patrones de <strong>contagio social, saturación y eventual negociación</strong>. El modelo N–M–D captura esto: neutrales que se "contagian" de descontento, manifestantes que crecen, y mediadores que trabajan para reducir la tensión.</p>
+    <p>El sistema es <strong>no lineal</strong> (el término N×M hace que las ecuaciones se influencien mutuamente), lo que hace esenciales los métodos de alta precisión. Aquí puedes comparar directamente Heun (orden 2) vs. RK4 (orden 4).</p>
+  </div>
+
+  <!-- SELECTOR DE MÉTODO G — PROMINENTE -->
+  <div class="card">
+    <div class="card-title">Elige el método numérico</div>
+    <p style="font-size:13.5px;color:var(--text2);margin-bottom:20px;">El sistema N–M–D es no lineal. Elige con qué método quieres resolverlo, o compara ambos para ver la diferencia de precisión.</p>
+    <div class="method-selector-2" id="g-method-selector">
+      <div class="method-card" id="g-mc-heun" onclick="selectGMethod('heun')">
+        <div class="mc-icon">📊</div>
+        <div class="mc-title">HEUN (RK2) — ORDEN 2</div>
+        <div class="mc-desc">Método predictor-corrector. Usa dos evaluaciones por paso. Error proporcional a h². Más rápido pero menos preciso que RK4.</div>
+      </div>
+      <div class="method-card active" id="g-mc-rk4" onclick="selectGMethod('rk4')">
+        <div class="mc-icon">🎯</div>
+        <div class="mc-title">RUNGE-KUTTA 4 — ORDEN 4 ★</div>
+        <div class="mc-desc">Usa 4 evaluaciones ponderadas por paso. Error proporcional a h⁴. Estándar para simulaciones de política pública. Recomendado.</div>
+      </div>
+      <div class="method-card" id="g-mc-ambos" onclick="selectGMethod('ambos')" style="grid-column: span 2;">
+        <div class="mc-icon">🔍</div>
+        <div class="mc-title">COMPARAR HEUN vs RK4</div>
+        <div class="mc-desc">Muestra ambas soluciones simultáneamente en una segunda gráfica, evidenciando la diferencia de precisión acumulada en el sistema no lineal.</div>
+      </div>
+    </div>
+    <div style="font-family:var(--mono);font-size:12px;color:var(--accent);margin-top:4px;">Método activo: <span id="g-method-display">RK4 (orden 4)</span></div>
+    <!-- Hidden select for JS compatibility -->
+    <select id="g-method" style="display:none;">
+      <option value="heun">Heun</option>
+      <option value="rk4" selected>RK4</option>
+      <option value="ambos">Ambos</option>
+    </select>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Describe el escenario social</div>
+    <p style="font-size:13.5px;color:var(--text2);margin-bottom:20px;">Imagina una ciudad de 100 personas (porcentajes).</p>
+    <div class="grid-3">
+      <div class="field-group">
+        <span class="field-label">% Neutrales al inicio</span>
+        <span class="field-hint"><em>Los que no están ni a favor ni en contra. Ej: 85%</em></span>
+        <input type="number" id="g-n0" value="85" min="0" max="100">
+      </div>
+      <div class="field-group">
+        <span class="field-label">% Ya manifestando</span>
+        <span class="field-hint"><em>Los que ya están en las calles o bloqueos. Ej: 10%</em></span>
+        <input type="number" id="g-m0" value="10" min="0" max="100">
+      </div>
+      <div class="field-group">
+        <span class="field-label">% Mediadores activos</span>
+        <span class="field-hint"><em>Autoridades, iglesias, líderes de diálogo. Ej: 5%</em></span>
+        <input type="number" id="g-d0" value="5" min="0" max="100">
+      </div>
+    </div>
+    <div class="sep"></div>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:16px;">Ajusta la intensidad de cada fuerza social:</p>
+    <div class="grid-3">
+      <div class="field-group">
+        <span class="field-label">Velocidad de contagio del descontento (a)</span>
+        <span class="field-hint"><em>0.001 = lento, 0.005 = moderado, 0.01 = rápido</em></span>
+        <input type="number" id="g-a" value="0.003" step="0.001" min="0">
+      </div>
+      <div class="field-group">
+        <span class="field-label">Velocidad de retorno a la calma (b)</span>
+        <span class="field-hint"><em>0.01 = lento, 0.05 = moderado</em></span>
+        <input type="number" id="g-b" value="0.01" step="0.001" min="0">
+      </div>
+      <div class="field-group">
+        <span class="field-label">Efectividad del diálogo (c)</span>
+        <span class="field-hint"><em>0.005 = poco, 0.02 = efectivo</em></span>
+        <input type="number" id="g-c" value="0.005" step="0.001" min="0">
+      </div>
+      <div class="field-group">
+        <span class="field-label">Respuesta institucional (k)</span>
+        <span class="field-hint"><em>Qué tan rápido el gobierno envía mediadores</em></span>
+        <input type="number" id="g-k" value="0.02" step="0.001" min="0">
+      </div>
+      <div class="field-group">
+        <span class="field-label">Desgaste de los mediadores (r)</span>
+        <span class="field-hint"><em>0.05 = moderado, 0.15 = rápido agotamiento</em></span>
+        <input type="number" id="g-r" value="0.05" step="0.001" min="0">
+      </div>
+      <div class="field-group">
+        <span class="field-label">Días a simular</span>
+        <span class="field-hint"><em>Ej: 60 días = dos meses</em></span>
+        <input type="number" id="g-dias" value="60" min="1" max="365">
+      </div>
+    </div>
+    <div class="method-tabs" style="margin-top:8px;">
+      <div class="method-tab active" onclick="loadScenarioG(this,'normal')">Escenario normal</div>
+      <div class="method-tab" onclick="loadScenarioG(this,'sin_mediadores')">Sin mediadores</div>
+      <div class="method-tab" onclick="loadScenarioG(this,'crisis')">Crisis aguda</div>
+      <div class="method-tab" onclick="loadScenarioG(this,'dialogo')">Diálogo efectivo</div>
+    </div>
+    <button class="btn btn-primary" onclick="solveSocial()">⟶ Simular la dinámica social</button>
+  </div>
+
+  <div class="card" id="g-results" style="display:none">
+    <div class="card-title">Evolución del conflicto social</div>
+    <div class="stats-row" id="g-stats"></div>
+    <div class="chart-wrap"><canvas id="g-chart"></canvas></div>
+    <div class="chart-wrap" style="margin-top:16px;"><canvas id="g-chart2"></canvas></div>
+    <div class="table-wrap" style="max-height:300px;overflow-y:auto;margin-top:16px;"><table id="g-table"></table></div>
+    <div class="interp" id="g-interp"></div>
+    <div class="conclusions" id="g-conclusions"></div>
+  </div>
+
+  <div class="qa-panel">
+    <div class="qa-panel-title">❓ Preguntas de análisis — Escenario G</div>
+    <ul class="qa-list" id="qa-g">
+      <li class="qa-item"><div class="qa-question">¿El conflicto se estabiliza o escala indefinidamente con los parámetros actuales?</div><div class="qa-answer" id="qa-g-1"></div></li>
+      <li class="qa-item"><div class="qa-question">¿El número de manifestantes aumenta, alcanza un pico y decrece, o se mantiene?</div><div class="qa-answer" id="qa-g-2"></div></li>
+      <li class="qa-item"><div class="qa-question">¿Qué pasa si se mejora la tasa de diálogo (parámetro c)? ¿Cuánto hay que aumentarla?</div><div class="qa-answer" id="qa-g-3"></div></li>
+      <li class="qa-item"><div class="qa-question">¿Qué pasa si no existen mediadores (D₀ = 0, k = 0)?</div><div class="qa-answer" id="qa-g-4"></div></li>
+      <li class="qa-item"><div class="qa-question">¿Qué diferencia hay entre Heun y RK4 para este sistema no lineal?</div><div class="qa-answer" id="qa-g-5"></div></li>
+    </ul>
+  </div>
+
+  <div class="algo-box">
+    <h4>El modelo N–M–D: análogo social del SIR</h4>
+    <div class="formula">N'(t) = −a·N·M + b·D</div>
+    <div class="formula">M'(t) = a·N·M − c·M·D</div>
+    <div class="formula">D'(t) = k·M − r·D</div>
+    <ul style="margin-top:8px">
+      <li><strong>Heun (RK2):</strong> k₁ = f(tₙ, yₙ); k₂ = f(tₙ+h, yₙ+h·k₁); yₙ₊₁ = yₙ + h/2·(k₁+k₂)</li>
+      <li><strong>RK4:</strong> yₙ₊₁ = yₙ + h/6·(k₁ + 2k₂ + 2k₃ + k₄) ← 4 evaluaciones ponderadas</li>
+    </ul>
+  </div>
+</section>
+</main>
+</body>
+</html>
